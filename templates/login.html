@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Login · RISHUX{% endblock %}
+{% block head %}<style>
+.auth-wrap{min-height:650px;display:grid;place-items:center;padding:55px 0}.auth{width:min(440px,100%);padding:36px}.auth h1{font:700 32px 'Space Grotesk';margin:10px 0}.auth .sub{color:var(--muted);font-size:13px;line-height:1.6}.auth .btn{width:100%;margin-top:8px}.auth-foot{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}.auth-foot a{color:var(--green);font-weight:800}@media(max-width:500px){.auth{padding:25px}}
+</style>{% endblock %}
+{% block content %}
+<main class="auth-wrap"><section class="card auth">
+  <div class="eyebrow">Welcome back</div><h1>Sign in.</h1><p class="sub">Enter your account details to open your control center.</p>
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <form method="POST" action="{{ url_for('login') }}">
+    <div class="input-group"><label for="username">USERNAME</label><input id="username" name="username" type="text" placeholder="Your username" autocomplete="username" required></div>
+    <div class="input-group"><label for="password">PASSWORD</label><input id="password" name="password" type="password" placeholder="Your password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" type="submit">Continue to Dashboard →</button>
+  </form>
+  <div class="auth-foot">New here? <a href="{{ url_for('register') }}">Create an account</a></div>
+</section></main>
+{% endblock %}

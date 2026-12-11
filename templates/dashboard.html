@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · RISHUX{% endblock %}
+{% block head %}
+<style>
+.dash{padding:35px 0 55px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:25px}.welcome h1{font:700 clamp(27px,4vw,38px) 'Space Grotesk';margin:8px 0}.welcome p{color:var(--muted);font-size:13px;margin:0}.status-pill{padding:9px 13px;border:1px solid var(--line);border-radius:30px;color:var(--muted);font-size:11px;white-space:nowrap}.status-pill.live{color:var(--green);border-color:rgba(156,255,87,.3);background:rgba(156,255,87,.06)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}.stat{padding:20px}.stat span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px}.stat strong{display:block;font:700 32px 'Space Grotesk';margin-top:9px}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{padding:23px}.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.panel-title h2{font:700 17px 'Space Grotesk';margin:0}.field{display:grid;gap:8px;margin:15px 0}.field label{font-size:11px;color:#aebacc;font-weight:800;letter-spacing:.8px}.field input{width:100%;background:#090f18;border:1px solid var(--line);border-radius:11px;padding:14px;color:var(--text);outline:none}.field input:focus{border-color:rgba(156,255,87,.6)}.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.controls .btn{flex:1;min-width:100px}.progress-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 9px;font-size:12px;color:var(--muted)}.progress{height:10px;border-radius:20px;background:#202b39;overflow:hidden}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:20px;transition:width .4s}.account-list{display:grid;gap:9px;max-height:265px;overflow:auto}.account{display:flex;justify-content:space-between;gap:10px;padding:12px;background:#0b131e;border:1px solid var(--line);border-radius:11px;font-size:12px}.account b{font-weight:700}.tag{color:var(--green)}.logs{height:265px;overflow:auto;background:#080e16;border:1px solid var(--line);border-radius:12px;padding:13px;font:11px/1.8 monospace;color:#a7b7c9;white-space:pre-wrap;overflow-wrap:anywhere}.empty{color:#66768b;font-size:12px;padding:18px;text-align:center}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172435;border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:12px;display:none;z-index:5}.toast.show{display:block}.section-gap{margin-top:16px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.welcome{align-items:flex-start;flex-direction:column}.panel{padding:17px}.controls .btn{min-width:calc(50% - 8px)}}
+</style>
+{% endblock %}
+{% block content %}
+<main class="dash">
+  <div class="welcome"><div><div class="eyebrow">Control center / Overview</div><h1>Welcome, {{ username }}.</h1><p>Manage your sessions and monitor activity in real time.</p></div><div id="runBadge" class="status-pill">● CONNECTING</div></div>
+  <section class="stats">
+    <article class="card stat"><span>MATCHES COMPLETED</span><strong id="done">0</strong></article>
+    <article class="card stat"><span>TARGET MATCHES</span><strong id="target">1000</strong></article>
+    <article class="card stat"><span>ACCOUNTS LOADED</span><strong id="accountCount">0</strong></article>
+  </section>
+  <div class="layout">
+    <section class="card panel">
+      <div class="panel-title"><h2>Session Controls</h2><span class="eyebrow">01 / CONFIG</span></div>
+      <div class="field"><label for="mapCode">MAP CODE</label><input id="mapCode" type="text" placeholder="Enter 36-character map code" maxlength="100"></div>
+      <div class="field"><label for="targetInput">MATCH TARGET</label><input id="targetInput" type="number" min="1" value="1000"></div>
+      <div class="controls"><button class="btn btn-primary" id="startBtn" onclick="action('start')">▶ Start</button><button class="btn btn-danger" onclick="action('stop')">■ Stop</button><button class="btn btn-ghost" onclick="action('reset')">↻ Reset</button></div>
+      <div class="progress-head"><span>Overall progress</span><b id="percent">0%</b></div><div class="progress"><div id="progressFill"></div></div>
+      <div class="progress-head" style="margin-top:10px"><span id="mapLabel">No map selected</span><span id="remaining">0 remaining</span></div>
+      <div class="section-gap muted" style="font-size:11px;line-height:1.7">Make sure your <b>accounts.json</b> is configured on the server before starting.</div>
+    </section>
+    <section class="card panel">
+      <div class="panel-title"><h2>Account Activity</h2><span class="eyebrow">02 / LIVE</span></div>
+      <div class="account-list" id="accounts"><div class="empty">Waiting for account data…</div></div>
+    </section>
+  </div>
+  <section class="card panel section-gap">
+    <div class="panel-title"><h2>Live Activity Logs</h2><span class="eyebrow">03 / EVENTS</span></div>
+    <div class="logs" id="logs">Connecting to status service…</div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+let lastLogText = "";
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2800)}
+async function action(type){
+  const routes={start:"/api/start",stop:"/api/stop",reset:"/api/reset"};
+  const payload=type==="start"?{map_code:$("mapCode").value,target:$("targetInput").value}:{};
+  try{
+    const res=await fetch(routes[type],{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const data=await res.json();
+    if(!res.ok||!data.ok)throw new Error(data.error||"Request failed");
+    toast(type==="start"?"Session start requested":type==="stop"?"Stop requested":"Progress reset");
+    await refresh();
+  }catch(e){toast(e.message)}
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function refresh(){
+  try{
+    const res=await fetch("/api/status",{cache:"no-store"});
+    if(res.status===401){location.href="/login";return}
+    const d=await res.json();
+    const done=Number(d.total_done||0),target=Number(d.target||1000),pct=target>0?Math.min(100,done/target*100):0;
+    $("done").textContent=done.toLocaleString();$("target").textContent=target.toLocaleString();$("targetInput").value=target;
+    $("accountCount").textContent=(d.accounts||[]).length;
+    $("percent").textContent=pct.toFixed(1)+"%";$("progressFill").style.width=pct+"%";
+    $("remaining").textContent=Math.max(0,target-done).toLocaleString()+" remaining";
+    $("mapLabel").textContent=d.map_code? "Map: "+d.map_code:"No map selected";
+    $("runBadge").textContent=d.running?"● SESSION RUNNING":"● SYSTEM IDLE";
+    $("runBadge").className="status-pill"+(d.running?" live":"");
+    $("startBtn").disabled=!!d.running;$("startBtn").style.opacity=d.running?".5":"1";
+    const accounts=d.accounts||[];
+    $("accounts").innerHTML=accounts.length?accounts.map(a=>`<div class="account"><b>${esc(a.uid)}</b><span class="tag">${esc(a.status||"Unknown")}</span><span class="muted">${esc(a.live_sessions??0)} live</span></div>`).join(""):'<div class="empty">No active accounts found.</div>';
+    const logs=d.logs||[];const txt=logs.join("\n");
+    if(txt!==lastLogText){$("logs").textContent=txt||"No events yet."; $("logs").scrollTop=$("logs").scrollHeight;lastLogText=txt}
+  }catch(e){$("runBadge").textContent="● CONNECTION LOST";$("runBadge").className="status-pill"}
+}
+refresh();setInterval(refresh,2000);
+</script>
+{% endblock %}

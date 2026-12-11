@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}RISHUX · Match Control{% endblock %}
+{% block head %}
+<style>
+.hero{min-height:650px;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:55px;padding:70px 0}.hero h1{font:700 clamp(44px,6vw,76px)/1.02 'Space Grotesk';letter-spacing:-3px;margin:18px 0}.hero h1 span{color:var(--green)}.hero p{max-width:520px;color:#9aa9bc;font-size:16px;line-height:1.8}.actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}.visual{position:relative;padding:22px}.visual:before{content:"";position:absolute;inset:12% -5%;background:linear-gradient(130deg,rgba(156,255,87,.14),rgba(80,229,208,.10));filter:blur(55px);z-index:-1}.screen{padding:22px;background:#0a111b;border:1px solid rgba(255,255,255,.12);border-radius:22px;transform:rotate(2deg)}.screen-head{display:flex;justify-content:space-between;color:#8796aa;font-size:11px}.live{color:var(--green)}.screen h3{font:700 22px 'Space Grotesk';margin:28px 0 5px}.metric{font:700 52px 'Space Grotesk';color:var(--green)}.bar{height:8px;border-radius:10px;background:#1d2a38;overflow:hidden;margin:16px 0}.bar i{display:block;width:68%;height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:10px}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.mini{background:#111c29;border:1px solid var(--line);padding:15px;border-radius:13px}.mini b{display:block;font:700 20px 'Space Grotesk';margin-top:6px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;padding-bottom:65px}.feature{padding:22px}.feature .icon{font-size:23px}.feature h3{font:700 17px 'Space Grotesk'}.feature p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:0}@media(max-width:800px){.hero{grid-template-columns:1fr;padding:55px 0;gap:25px}.visual{max-width:520px;width:100%;margin:auto}.features{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block content %}
+<main>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">● Smart session management</div>
+      <h1>Take control.<br><span>Stay ahead.</span></h1>
+      <p>A clean command center to launch, monitor and manage your match sessions. Track progress live with a focused dashboard built for speed.</p>
+      <div class="actions"><a class="btn btn-primary" href="{{ url_for('register') }}">Launch Dashboard <span>→</span></a><a class="btn btn-ghost" href="{{ url_for('login') }}">I have an account</a></div>
+      <p style="font-size:11px;margin-top:22px;color:#657286">LIVE STATUS · ACCOUNT OVERVIEW · SESSION LOGS</p>
+    </div>
+    <div class="visual"><div class="screen">
+      <div class="screen-head"><span>RISHUX / OVERVIEW</span><span class="live">● SYSTEM READY</span></div>
+      <h3>Match Progress</h3><div class="metric">680<span style="font-size:18px;color:#8190a4"> / 1000</span></div>
+      <div class="bar"><i></i></div><div style="display:flex;justify-content:space-between;color:#8290a3;font-size:11px"><span>Progress</span><span>68%</span></div>
+      <div class="mini-grid"><div class="mini"><span class="muted" style="font-size:11px">ACTIVE ACCOUNTS</span><b>08</b></div><div class="mini"><span class="muted" style="font-size:11px">SESSIONS</span><b style="color:var(--cyan)">12</b></div></div>
+    </div></div>
+  </section>
+  <section class="features">
+    <article class="card feature"><div class="icon">◉</div><h3>Live Monitoring</h3><p>Follow match totals, running state and account activity from one screen.</p></article>
+    <article class="card feature"><div class="icon">⌘</div><h3>Quick Controls</h3><p>Start, stop or reset your session with simple dashboard controls.</p></article>
+    <article class="card feature"><div class="icon">▤</div><h3>Activity Logs</h3><p>Read recent events and keep track of what your bot manager reports.</p></article>
+  </section>
+</main>
+{% endblock %}

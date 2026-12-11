@@ -1,0 +1,7 @@
+flask
+requests
+httpx
+pycryptodome
+urllib3
+protobuf
+python-telegram-bot

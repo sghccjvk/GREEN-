@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create Account · RISHUX{% endblock %}
+{% block head %}<style>
+.auth-wrap{min-height:650px;display:grid;place-items:center;padding:55px 0}.auth{width:min(440px,100%);padding:36px}.auth h1{font:700 32px 'Space Grotesk';margin:10px 0}.auth .sub{color:var(--muted);font-size:13px;line-height:1.6}.auth .btn{width:100%;margin-top:8px}.auth-foot{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}.auth-foot a{color:var(--green);font-weight:800}.hint{font-size:11px;color:#6f7e92;margin-top:7px}@media(max-width:500px){.auth{padding:25px}}
+</style>{% endblock %}
+{% block content %}
+<main class="auth-wrap"><section class="card auth">
+  <div class="eyebrow">Get started</div><h1>Create account.</h1><p class="sub">Set up your login and access your private dashboard.</p>
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <form method="POST" action="{{ url_for('register') }}">
+    <div class="input-group"><label for="username">USERNAME</label><input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" required></div>
+    <div class="input-group"><label for="password">PASSWORD</label><input id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" required><div class="hint">Use at least 4 characters.</div></div>
+    <button class="btn btn-primary" type="submit">Create My Account →</button>
+  </form>
+  <div class="auth-foot">Already registered? <a href="{{ url_for('login') }}">Sign in</a></div>
+</section></main>
+{% endblock %}
